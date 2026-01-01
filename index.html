@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cek Resep Obat - Klinik Sehat</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+        }
+        
+        .main-container {
+            max-width: 600px;
+            margin: 50px auto;
+        }
+        
+        .card {
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            border: none;
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 20px 20px 0 0 !important;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .card-header h2 {
+            margin: 0;
+            font-weight: 600;
+        }
+        
+        .card-body {
+            padding: 40px;
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 10px;
+        }
+        
+        .form-control {
+            border-radius: 10px;
+            padding: 12px 20px;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 12px 40px;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .modal-content {
+            border-radius: 20px;
+            border: none;
+        }
+        
+        .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 20px 20px 0 0;
+            padding: 20px 30px;
+        }
+        
+        .modal-title {
+            font-weight: 600;
+        }
+        
+        .modal-body {
+            padding: 30px;
+        }
+        
+        .info-group {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .info-label {
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+        }
+        
+        .info-value {
+            color: #495057;
+            font-size: 1.1em;
+        }
+        
+        .obat-item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .obat-nama {
+            font-weight: 600;
+            color: #495057;
+            font-size: 1.1em;
+            margin-bottom: 5px;
+        }
+        
+        .obat-jumlah {
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .obat-cara {
+            color: #6c757d;
+            font-size: 0.95em;
+        }
+        
+        .icon {
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="card">
+            <div class="card-header">
+                <div class="icon">💊</div>
+                <h2>Cek Resep Obat</h2>
+                <p class="mb-0 mt-2">Masukkan nomor rekam medis Anda</p>
+            </div>
+            <div class="card-body">
+                <form id="formCekResep">
+                    <div class="mb-4">
+                        <label for="noRekamMedis" class="form-label">Nomor Rekam Medis</label>
+                        <input type="text" class="form-control" id="noRekamMedis" 
+                               placeholder="Contoh: RM123456" required>
+                    </div>
+                    <div class="text-center">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            Lihat Resep Obat
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Resep Obat -->
+    <div class="modal fade" id="modalResep" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">📋 Resep Obat Pasien</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="info-group">
+                        <div class="info-label">No. Rekam Medis</div>
+                        <div class="info-value" id="displayNoRM"></div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="info-group">
+                                <div class="info-label">Nama Pasien</div>
+                                <div class="info-value" id="displayNama"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="info-group">
+                                <div class="info-label">Tanggal Lahir</div>
+                                <div class="info-value" id="displayTglLahir"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="info-group">
+                        <div class="info-label">Tanggal Resep Dikeluarkan</div>
+                        <div class="info-value" id="displayTglResep"></div>
+                    </div>
+                    
+                    <hr class="my-4">
+                    
+                    <h5 class="mb-3" style="color: #667eea; font-weight: 600;">Daftar Obat</h5>
+                    <div id="daftarObat"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+                    <button type="button" class="btn btn-primary" onclick="window.print()">Cetak Resep</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- jQuery -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.0/jquery.min.js"></script>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Data uji coba resep obat
+        const dataResep = {
+            noRekamMedis: "RM123456",
+            tanggalResep: "28 Desember 2024",
+            namaPasien: "Budi Santoso",
+            tanggalLahir: "15 Mei 1985",
+            daftarObat: [
+                {
+                    nama: "Amoxicillin 500mg",
+                    jumlah: "30 Tablet",
+                    cara: "Diminum 3x sehari sesudah makan, pagi-siang-malam"
+                },
+                {
+                    nama: "Paracetamol 500mg",
+                    jumlah: "20 Tablet",
+                    cara: "Diminum 3x sehari bila demam atau nyeri, sesudah makan"
+                },
+                {
+                    nama: "Omeprazole 20mg",
+                    jumlah: "14 Kapsul",
+                    cara: "Diminum 1x sehari di pagi hari sebelum makan"
+                },
+                {
+                    nama: "Vitamin C 1000mg",
+                    jumlah: "10 Tablet Effervescent",
+                    cara: "Dilarutkan dalam air, diminum 1x sehari di pagi hari"
+                }
+            ]
+        };
+
+        $(document).ready(function() {
+            // Handle form submit
+            $('#formCekResep').on('submit', function(e) {
+                e.preventDefault();
+                
+                const noRM = $('#noRekamMedis').val().trim();
+                
+                if (noRM) {
+                    // Update data resep dengan nomor rekam medis yang diinput
+                    dataResep.noRekamMedis = noRM;
+                    
+                    // Tampilkan data di modal
+                    tampilkanResep(dataResep);
+                }
+            });
+        });
+
+        function tampilkanResep(data) {
+            // Isi data pasien
+            $('#displayNoRM').text(data.noRekamMedis);
+            $('#displayNama').text(data.namaPasien);
+            $('#displayTglLahir').text(data.tanggalLahir);
+            $('#displayTglResep').text(data.tanggalResep);
+            
+            // Isi daftar obat
+            let htmlObat = '';
+            data.daftarObat.forEach(function(obat) {
+                htmlObat += `
+                    <div class="obat-item">
+                        <div class="obat-nama">${obat.nama}</div>
+                        <div class="obat-jumlah">Jumlah: ${obat.jumlah}</div>
+                        <div class="obat-cara">
+                            <strong>Cara Penggunaan:</strong><br>
+                            ${obat.cara}
+                        </div>
+                    </div>
+                `;
+            });
+            
+            $('#daftarObat').html(htmlObat);
+            
+            // Tampilkan modal
+            const modal = new bootstrap.Modal(document.getElementById('modalResep'));
+            modal.show();
+        }
+    </script>
+</body>
+</html>
